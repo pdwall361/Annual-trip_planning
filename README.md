@@ -1,4 +1,4 @@
-# Draft Planner V6
+# Draft Planner V7
 
 Use the personal annual-trip_planning Vercel project and a fresh, dedicated Neon Postgres database. No database credentials belong in GitHub.
 
