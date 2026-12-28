@@ -1,16 +1,21 @@
-# Draft Planner V7
+# Draft Planner V8
 
-Use the personal annual-trip_planning Vercel project and a fresh, dedicated Neon Postgres database. No database credentials belong in GitHub.
+This is the production source for the existing personal Vercel project. The standalone sample demo is a separate download. Do not upload the demo to the production repository.
 
-1. Create a Neon project at https://console.neon.tech and copy its connection string from Connect. If you use the Vercel Neon integration instead, check whether DATABASE_URL is already set for Production.
-2. In Vercel project Settings → Environment Variables, set DATABASE_URL to that connection string. Generate three different random values in a password manager. Use JOIN_CODE for registration, ADMIN_KEY for organizer access, and SESSION_SECRET for cookie signing. Use at least 32 random characters each. Set Production only. Leave LOCAL_DEV unset.
-3. Extract this ZIP. Upload the contents to the top level of your personal repo. Keep api/planner.js, public/index.html and lib/ in their own directories. Remove the old root index.html from the demo when switching over. Do not upload the ZIP. Use the repository root in Vercel with the Other preset, no custom build command and no custom output override. vercel.json selects public. Deploy the new commit after configuring the variables.
-4. Visit the production domain in a private window. Create a test account with the invite code, fill in the survey, save, sign out, sign back in and change one answer. Check the change survives a refresh. Sign out, select Organizer results and enter ADMIN_KEY. Confirm the edit and clear the test response. To remove the test account too, run the following in Neon SQL Editor only for the exact disposable username you created, replacing planner_test_2027 if needed.
+## Upgrade from V7
 
-    DELETE FROM draft_users WHERE username = 'planner_test_2027';
+1. Keep the same Vercel project and Neon database. Back up the database or create a Neon branch before upgrading. Confirm DATABASE_URL, SESSION_SECRET, ADMIN_KEY and JOIN_CODE are configured in Production. Keep the existing values if they are already private and valid. Never commit credentials. Do not set LOCAL_DEV in production.
+2. Extract the archive. Merge its contents into the repository root, replacing matching files. Check that the new app is at public/index.html, and that api/planner.js, lib/model.js and vercel.json are present. Retire any obsolete root index.html after checking it is the old demo. Keep the root directory at the repository root, with the Other preset and no custom build command. The config serves public.
+3. Deploy through the personal repository. Validate in a private browser window. Sign up using the invite code, save, sign out, sign in, make an edit and verify that the organizer can see it. Check that a second friend sees only group counts and the disclosed map. Remove the test response from Organizer results. Clearing answers does not delete the account or its vote.
+4. The original user and response tables are reused. Two new tables for polls and votes are created automatically. The database role must have CREATE TABLE permission. No manual schema migration is required. Earlier responses remain accessible in review. Only equivalent fields carry over automatically. Ask returning friends to confirm their ranges, trip details and interests. First V8 save preserves the previous response inside the same account. The latest save replaces all current answers. Anyone with an old tab should refresh before editing.
+5. The public homepage and trip ideas contain no member data. A friend can complete the survey before creating an account. Leaving with an unsaved draft may discard it. Signed-in friends see aggregate results and members’ names, city coordinates and selected drive ranges. Use only city centers. The group size target is ten. Never use placeholder secrets. Consider rate limiting /api/planner in Vercel. There is no self-service password reset.
 
-5. Share the production link and JOIN_CODE privately. Each friend creates one account. A saved response replaces that account’s previous answers across all tabs. The last save wins. Reopen US Map to refresh other members. Use city centers only. Signed-in members see names, cities, coordinates and driving limits. The organizer sees all saved answers. Accounts have no self-service password reset. Keep the invite code private and use unique passwords. Consider rate limits on /api/planner before wider distribution.
+## Organizer
 
-The first registration creates the tables automatically. An empty map means no other members have saved yet. An API 404 usually indicates a missing api folder or wrong project root. A setup error means the deployment needs environment variables. Check the project logs for database errors. Never send screenshots of secret values.
+Sign in with Organizer and the existing ADMIN_KEY. Group Results includes individual answers and the downloadable group JSON. Check the summary before sharing it manually with ChatGPT. The export excludes names, notes, airports, home cities, user coordinates and individual answers. Small counts may still be recognizable. Separate totals do not establish that the same people are free and able to drive. Nothing is sent to AI automatically.
 
-Local development uses npm ci, npm test and npm run dev. The local server uses temporary in-memory data only. The live Vercel API uses Neon. Old demo answers never reached a server and cannot be imported automatically.
+After research, open Trip Ideas and publish 2–5 options with dates and estimated costs. Only the organizer can publish. A new poll starts a fresh tally. Previous votes remain stored separately. Each friend can change their vote. Refresh Trip Ideas to see new votes. Driving estimates are straight-line approximations at 60 mph. Prices are unverified historical examples.
+
+## Local checks
+
+Use Node 20+ and run npm ci, npm test, then npm run dev. The local dev server uses temporary memory only. Use draft-test for local registration and admin-test for local organizer mode. Those test values are never used by the Vercel API. public/index.html is self-contained, including the survey model shared with lib/model.js. Keep client and server choices synchronized when editing. State outlines from PublicaMundi.
